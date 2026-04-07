@@ -1,0 +1,53 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: catalog-service-slo-alerts
+spec:
+  groups:
+    - name: catalog-service.slo
+      rules:
+        # ── Availability SLO Breach ──
+        - alert: AvailabilitySLOBreach
+          expr: |
+            (1 - (
+              rate(http_server_requests_seconds_count{application="catalog-service",status!~"5.."}[5m])
+              /
+              rate(http_server_requests_seconds_count{application="catalog-service"}[5m])
+            )) > 0.001
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Availability SLO breach for catalog-service"
+            description: "Error rate exceeds 0.1% for 5+ minutes. Current: {{ $value | humanizePercentage }}"
+
+        # ── Latency P99 SLO Breach ──
+        - alert: LatencyP99SLOBreach
+          expr: |
+            histogram_quantile(0.99,
+              rate(http_server_requests_seconds_bucket{application="catalog-service"}[5m])
+            ) > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "P99 latency exceeds 500ms SLO"
+            description: "P99 latency is {{ $value | humanizeDuration }}"
+
+        # ── Error Budget Burn Rate ──
+        - alert: ErrorBudgetBurnRateHigh
+          expr: sre_error_budget_burn_rate{application="catalog-service"} > 2.0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Error budget burning 2x faster than sustainable"
+
+        # ── Circuit Breaker Open ──
+        - alert: CircuitBreakerOpen
+          expr: resilience4j_circuitbreaker_state{application="catalog-service",state="open"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Circuit breaker {{ $labels.name }} is OPEN"

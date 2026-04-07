@@ -1,0 +1,120 @@
+server:
+  port: 8080
+  shutdown: graceful                    # Graceful shutdown for SRE
+  tomcat:
+    connection-timeout: 5s
+    threads:
+      max: 200
+      min-spare: 20
+
+spring:
+  application:
+    name: catalog-service
+  lifecycle:
+    timeout-per-shutdown-phase: 30s     # Drain connections before shutdown
+  datasource:
+    url: jdbc:h2:mem:catalogdb
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  h2:
+    console:
+      enabled: false                    # Disabled in prod
+
+# ═══════════════════════════════════════════
+#  OBSERVABILITY — The first pillar of SRE
+# ═══════════════════════════════════════════
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,env,loggers,caches
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true                   # Enables /health/liveness & /health/readiness
+    prometheus:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true      # Histogram for latency SLIs
+      percentiles:
+        http.server.requests: 0.5, 0.90, 0.95, 0.99
+      slo:
+        http.server.requests: 50ms, 100ms, 250ms, 500ms, 1s
+    tags:
+      application: ${spring.application.name}
+      environment: ${ENVIRONMENT:local}
+  tracing:
+    sampling:
+      probability: 1.0                  # 100% sampling in dev, lower in prod
+
+# ═══════════════════════════════════════════
+#  RESILIENCE — Circuit Breaker, Retry, etc.
+# ═══════════════════════════════════════════
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        recordExceptions:
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+          - com.minidvd.catalog.exception.ServiceUnavailableException
+    instances:
+      catalogService:
+        baseConfig: default
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - java.io.IOException
+    instances:
+      catalogService:
+        baseConfig: default
+  bulkhead:
+    instances:
+      catalogService:
+        maxConcurrentCalls: 25
+        maxWaitDuration: 500ms
+  ratelimiter:
+    instances:
+      catalogApi:
+        limitForPeriod: 100
+        limitRefreshPeriod: 1s
+        timeoutDuration: 0s
+
+# ═══════════════════════════════════════════
+#  SLO DEFINITIONS (custom config)
+# ═══════════════════════════════════════════
+sre:
+  slo:
+    availability-target: 99.9           # 99.9% availability SLO
+    latency-p99-target-ms: 500          # p99 < 500ms
+    latency-p50-target-ms: 100          # p50 < 100ms
+    error-budget-window-days: 30        # Rolling 30-day window
+  chaos:
+    enabled: false                      # Toggle chaos engineering
+    latency-injection-ms: 0
+    failure-rate-percent: 0
+
+logging:
+  level:
+    com.minidvd: INFO
+    io.github.resilience4j: INFO

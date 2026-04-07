@@ -1,0 +1,13 @@
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/CatalogServiceApplication.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/controller/MovieController.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/controller/SreDashboardController.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/exception/GlobalExceptionHandler.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/filter/RateLimitFilter.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/filter/RequestIdFilter.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/health/DatabaseHealthIndicator.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/health/DependencyHealthIndicator.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/model/Movie.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/service/MovieService.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/sre/ChaosController.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/sre/ErrorBudgetTracker.java
+/Users/v0t034o/codeRepo/mini-dvd-store/services/catalog-service/src/main/java/com/minidvd/catalog/sre/SliMetricsCollector.java
